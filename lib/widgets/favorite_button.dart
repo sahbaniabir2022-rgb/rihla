@@ -1,42 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/destination.dart';
+import '../providers/favoris_model.dart';
 
-class FavoriteButton extends StatefulWidget {
-  final bool initial;
-  final ValueChanged<bool>? onChanged;
-
-  const FavoriteButton({
-    super.key,
-    this.initial = false,
-    this.onChanged,
-  });
-
-  @override
-  State<FavoriteButton> createState() => _FavoriteButtonState();
-}
-
-class _FavoriteButtonState extends State<FavoriteButton> {
-  late bool _favori = widget.initial;
-
-  void _basculer() {
-    setState(() => _favori = !_favori);
-    widget.onChanged?.call(_favori);
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(_favori ? 'Ajouté aux favoris' : 'Retiré des favoris'),
-        duration: const Duration(seconds: 1),
-      ));
-  }
+class FavoriteButton extends StatelessWidget {
+  final Destination destination;
+  const FavoriteButton({super.key, required this.destination});
 
   @override
   Widget build(BuildContext context) {
+    // watch : le bouton se reconstruit quand le modèle change
+    final estFavori = context.watch<FavorisModel>().estFavori(destination);
+
     return IconButton(
-      onPressed: _basculer,
-      icon: Icon(
-        _favori ? Icons.favorite : Icons.favorite_border,
-        color: _favori ? Colors.red : null,
-      ),
+      icon: Icon(estFavori ? Icons.favorite : Icons.favorite_border),
+      color: estFavori ? Colors.red : null,
+      tooltip: estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+      // read : action ponctuelle
+      onPressed: () => context.read<FavorisModel>().basculer(destination),
     );
   }
 }
